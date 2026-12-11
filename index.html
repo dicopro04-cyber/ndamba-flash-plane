@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NDAMBA Flash Plane</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#87CEEB;font-family:Arial;overflow:hidden;text-align:center}
+h1{background:#ff6600;color:white;padding:10px;font-size:22px}
+#game{position:relative;width:100%;height:70vh;background:linear-gradient(#87CEEB,#fff);overflow:hidden;border-top:3px solid #ff6600;border-bottom:3px solid #ff6600}
+#plane{position:absolute;left:30%;top:40%;font-size:50px;transition:top .1s}
+.pipe{position:absolute;width:60px;background:#2ecc71;border:3px solid #27ae60}
+#score{font-size:24px;font-weight:bold;padding:10px}
+button{background:#ff6600;color:white;border:none;padding:15px 30px;font-size:20px;border-radius:10px;margin:10px}
+#msg{font-size:18px;color:#333;padding:5px}
+</style>
+</head>
+<body>
+<h1>✈️ NDAMBA FLASH PLANE ⚡</h1>
+<div id="score">Score: 0 | Meilleur: 0</div>
+<div id="game"><div id="plane">✈️</div></div>
+<div id="msg">Touche l'écran pour voler ! Évite les poteaux verts.</div>
+<button onclick="startGame()">▶️ JOUER</button>
+<button onclick="location.reload()">🔄 RECOMMENCER</button>
+<p>Bafoussam - Créé par Dicopro</p>
+<script>
+let plane=document.getElementById('plane');
+let game=document.getElementById('game');
+let y=40,vel=0,grav=0.6,score=0,best=localStorage.getItem('ndamba_best')||0,playing=false,pipes=[],timer;
+document.getElementById('score').innerText='Score: 0 | Meilleur: '+best;
+function startGame(){
+  playing=true;score=0;y=40;vel=0;
+  pipes.forEach(p=>p.top.remove()||p.bot.remove());pipes=[];
+  document.getElementById('msg').innerText='Cours !';
+  clearInterval(timer);
+  timer=setInterval(loop,20);
+  setTimeout(makePipe,1000);
+}
+function makePipe(){
+  if(!playing) return;
+  let gap=170;let topH=Math.random()*250+50;
+  let top=document.createElement('div');top.className='pipe';
+  top.style.height=topH+'px';top.style.top='0';top.style.left='100%';
+  let bot=document.createElement('div');bot.className='pipe';
+  bot.style.height=(game.clientHeight-topH-gap)+'px';bot.style.bottom='0';bot.style.left='100%';
+  game.appendChild(top);game.appendChild(bot);
+  pipes.push({top:top,bot:bot,x:game.clientWidth,passed:false});
+  setTimeout(makePipe,1600);
+}
+function loop(){
+  if(!playing) return;
+  vel+=grav;y+=vel;plane.style.top=y+'px';
+  if(y<0) y=0;
+  if(y>game.clientHeight-60){gameOver();return;}
+  pipes.forEach(p=>{
+    p.x-=3;p.top.style.left=p.x+'px';p.bot.style.left=p.x+'px';
+    let px=game.clientWidth*0.30;
+    if(p.x<px+50 && p.x+60>px){
+      let topH=p.top.clientHeight;
+      if(y<topH || y+40>topH+170){gameOver();return;}
+    }
+    if(!p.passed && p.x<px){p.passed=true;score++;if(score>best){best=score;localStorage.setItem('ndamba_best',best);}document.getElementById('score').innerText='Score: '+score+' | Meilleur: '+best;}
+    if(p.x<-70){p.top.remove();p.bot.remove();}
+  });
+  pipes=pipes.filter(p=>p.x>-70);
+}
+function gameOver(){playing=false;clearInterval(timer);document.getElementById('msg').innerText='💥 Game Over ! Score: '+score+' - Appuie sur JOUER pour rejouer';}
+document.addEventListener('touchstart',()=>{if(playing) vel=-10;});
+document.addEventListener('click',()=>{if(playing) vel=-10;});
+</script>
+</body>
+  </html>
